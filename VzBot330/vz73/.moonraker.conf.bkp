@@ -101,3 +101,10 @@ requirements = scripts/KlipperScreen-requirements.txt
 system_dependencies = scripts/system-dependencies.json
 managed_services = KlipperScreen
 
+[update_manager ckvsoft_config]
+type = git_repo
+path = ~/ckvsoft_config
+primary_branch = main
+origin = git@github.com:ckvsoft/KlipperConfigs.git
+is_system_service = False
+
