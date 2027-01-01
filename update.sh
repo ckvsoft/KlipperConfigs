@@ -111,7 +111,7 @@ grab_version(){
 
 push_config(){
   # --no-owner/--no-group: mainsail.cfg is a root-owned symlink, chgrp is not permitted for pi
-  ionice -c 3 rsync --update --delete-after --exclude 'printer-*' -az --no-owner --no-group ~/printer_data/config/ ~/ckvsoft_config/$printer_type
+  ionice -c 3 rsync --update --delete-after --exclude 'printer-*' --exclude '*.bak*' --exclude '*.zip' --exclude '*.png' --exclude 'firmware.bin' -az --no-owner --no-group ~/printer_data/config/ ~/ckvsoft_config/$printer_type
   cd $config_folder
   echo Pushing updates
   git pull -v
