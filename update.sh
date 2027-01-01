@@ -111,16 +111,16 @@ grab_version(){
 
 push_config(){
   # --no-owner/--no-group: mainsail.cfg is a root-owned symlink, chgrp is not permitted for pi
-  ionice -c 3 rsync --update --delete-after --exclude 'printer-*' --exclude '*.bak*' --exclude '*.zip' --exclude '*.png' --exclude 'firmware.bin' -az --no-owner --no-group ~/printer_data/config/ ~/ckvsoft_config/$printer_type
+  ionice -c 3 rsync --update --delete-after --exclude 'printer-*' --exclude '*.bak*' --exclude '*.bkp' --exclude '*.zip' --exclude '*.png' --exclude 'firmware.bin' -az --no-owner --no-group ~/printer_data/config/ ~/ckvsoft_config/$printer_type
   cd $config_folder
   echo Pushing updates
-  # Immer zuerst abgleichen: der andere Pi kann inzwischen gepusht haben
-  git pull --rebase -v
+  # Zuerst lokale Aenderungen committen, dann auf den anderen Pi rebasen
   git add . -v
   current_date=$(date +"%d-%m-%Y %T")
   if ! git diff --cached --quiet; then
     git commit -m "Backup for $printer_type triggered on $current_date" -m "$m1" -m "$m2" -m "$m3" -m "$m4"
   fi
+  git pull --rebase -v
   # Push mit Rebase-Retry, falls der andere Pi dazwischenkam
   pushed=0
   for attempt in 1 2 3; do
