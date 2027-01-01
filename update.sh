@@ -32,7 +32,7 @@ gh="git@github.com:ckvsoft/KlipperConfigs.git"
 rp=$(realpath ~/printer_data/config/.version)
 
 push_tag(){
-    if git push --tags $gh; then
+    if git push $gh refs/tags/$1; then
         echo "Tag created and pushed: $1"
     else
         echo "Tag push failed, removing local tag: $1" >&2
