@@ -114,11 +114,24 @@ push_config(){
   ionice -c 3 rsync --update --delete-after --exclude 'printer-*' --exclude '*.bak*' --exclude '*.zip' --exclude '*.png' --exclude 'firmware.bin' -az --no-owner --no-group ~/printer_data/config/ ~/ckvsoft_config/$printer_type
   cd $config_folder
   echo Pushing updates
-  git pull -v
+  # Immer zuerst abgleichen: der andere Pi kann inzwischen gepusht haben
+  git pull --rebase -v
   git add . -v
   current_date=$(date +"%d-%m-%Y %T")
-  git commit -m "Backup for $printer_type triggered on $current_date" -m "$m1" -m "$m2" -m "$m3" -m "$m4"
-  if git push $gh; then
+  if ! git diff --cached --quiet; then
+    git commit -m "Backup for $printer_type triggered on $current_date" -m "$m1" -m "$m2" -m "$m3" -m "$m4"
+  fi
+  # Push mit Rebase-Retry, falls der andere Pi dazwischenkam
+  pushed=0
+  for attempt in 1 2 3; do
+    if git push $gh; then
+      pushed=1
+      break
+    fi
+    echo "Push failed (attempt $attempt), rebasing and retrying..." >&2
+    git pull --rebase origin main || break
+  done
+  if [ "$pushed" -eq 1 ]; then
     echo Tagging updates
     new_tag
   else
